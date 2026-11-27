@@ -1,0 +1,2091 @@
+/* ChessWay.ai — Classic Chess Club & Chess.com Warm Walnut Design System
+   Modern CSS Architecture (@layer, container queries, standard scrollbar-color, forced-colors) */
+
+@layer reset, tokens, base, layout, components, states;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* Tier 1 — Classic Chess.com Warm Espresso, Walnut, Parchment & Board Palette */
+    --club-espresso-950: #1e1c1a;
+    --club-espresso-900: #262522;
+    --club-espresso-800: #302e2b;
+    --club-walnut-700: #3a3834;
+    --club-walnut-600: #47443f;
+    --club-walnut-500: #5a564f;
+    --club-stone-400: #9f9b93;
+    --club-stone-300: #c4c0b7;
+    --club-cream-100: #eeeed2;
+    --club-ivory-50: #f7f6f0;
+
+    --board-sage: #769656;
+    --board-green: #81b64c;
+    --board-green-hover: #93c65e;
+    --board-green-lip: #58822e;
+    --board-green-ink: #122006;
+
+    --wood-amber: #c99b52;
+    --wood-amber-hover: #d8ac64;
+    --wood-amber-lip: #8c662b;
+    --wood-amber-ink: #1d1406;
+
+    /* Authentic Classic Move Classification Colors (Zero Neon!) */
+    --grade-brilliant: #1baca6;
+    --grade-brilliant-ink: #042120;
+    --grade-great: #5c8bb0;
+    --grade-great-ink: #081826;
+    --grade-best: #81b64c;
+    --grade-best-ink: #122006;
+    --grade-inaccuracy: #f0c15c;
+    --grade-inaccuracy-ink: #241904;
+    --grade-mistake: #e6912c;
+    --grade-mistake-ink: #241203;
+    --grade-blunder: #ca3431;
+    --grade-blunder-ink: #fff5f5;
+
+    /* Tier 2 — Semantic Tokens */
+    --surface-ground: var(--club-espresso-800);
+    --surface-panel: var(--club-espresso-900);
+    --surface-well: var(--club-espresso-950);
+    --surface-control: var(--club-walnut-700);
+    --surface-control-hover: var(--club-walnut-600);
+
+    --ink-primary: var(--club-ivory-50);
+    --ink-secondary: var(--club-stone-300);
+    --ink-muted: var(--club-stone-400);
+
+    --border-hairline: rgba(238, 238, 210, 0.09);
+    --border-control: rgba(238, 238, 210, 0.2);
+    --border-focus: var(--club-cream-100);
+
+    --scrollbar-thumb: #7b776e;
+    --scrollbar-track: var(--club-espresso-950);
+
+    --radius-sm: 5px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+
+    --shadow-panel: 0 2px 10px rgba(0, 0, 0, 0.28);
+    --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+    --font-sans: 'Source Sans 3', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+}
+
+@layer reset {
+  :where(html, body, div, header, main, section, aside, nav, article, form, ol, ul, li, dl, dt, dd, button, input, select, details, summary, h1, h2, h3, p, span, strong) {
+    box-sizing: border-box;
+  }
+
+  :where(h1, h2, h3, p, ol, ul, dl, dd) {
+    margin: 0;
+  }
+
+  :where(ol, ul) {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--surface-ground);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    accent-color: var(--board-green);
+    caret-color: var(--club-cream-100);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--board-sage);
+    color: var(--club-ivory-50);
+  }
+
+  :where(button, input, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  body.pip-body {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface-panel);
+
+    & .coach-panel {
+      height: 100dvh;
+      max-height: none;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono-subtle {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer layout {
+  .app-shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    min-height: 58px;
+    padding-block: 10px;
+    padding-inline: 20px;
+    background-color: var(--surface-panel);
+    border-block-end: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(368px, 446px);
+    gap: 16px;
+    padding-block: 16px 22px;
+    padding-inline: 20px;
+    max-width: 1520px;
+    width: 100%;
+    margin-inline: auto;
+    align-items: start;
+  }
+
+  .coach-home {
+    position: sticky;
+    top: 16px;
+  }
+
+  @media (max-width: 1040px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      padding: 12px;
+    }
+
+    .coach-home {
+      position: static;
+    }
+  }
+}
+
+@layer components {
+  /* Brand */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background-color: var(--board-sage);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+    color: var(--club-ivory-50);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-text h1 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink-primary);
+  }
+
+  .brand-accent {
+    color: var(--board-green);
+  }
+
+  .brand-text p {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.25;
+  }
+
+  /* Header Status Chips */
+  .topbar-status,
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--grade-inaccuracy);
+  }
+
+  .engine-chip.ready .status-dot {
+    background-color: var(--board-green);
+  }
+
+  .engine-chip.error .status-dot {
+    background-color: var(--grade-blunder);
+  }
+
+  .safe-chip {
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  /* White / Black Side Segmented Control */
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background-color: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+
+    &:hover:not(.active) {
+      color: var(--ink-primary);
+    }
+
+    &.active {
+      background-color: var(--surface-control);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  .piece-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .piece-swatch-w {
+    background-color: var(--club-cream-100);
+    border: 1px solid rgba(0, 0, 0, 0.35);
+  }
+
+  .piece-swatch-b {
+    background-color: #171614;
+    border: 1px solid rgba(238, 238, 210, 0.45);
+  }
+
+  /* Depth Select */
+  .depth-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding-block: 4px;
+    padding-inline: 9px;
+
+    & select {
+      background-color: transparent;
+      border: none;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    & select option {
+      background-color: var(--surface-panel);
+      color: var(--ink-primary);
+    }
+  }
+
+  /* Tactile Classic Chess.com Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-block: 7px;
+    padding-inline: 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease, opacity 140ms ease;
+
+    &:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-sm {
+    padding-block: 5px;
+    padding-inline: 10px;
+    font-size: 12.5px;
+  }
+
+  /* Signature Chess.com Tournament Green Action */
+  .btn-primary {
+    background-color: var(--board-green);
+    color: var(--board-green-ink);
+    box-shadow: inset 0 -3px 0 var(--board-green-lip);
+    padding-block-end: 9px;
+
+    &:hover:not(:disabled) {
+      background-color: var(--board-green-hover);
+    }
+  }
+
+  /* Warm Classic Wood / Gold Action for Calibration */
+  .btn-wood {
+    background-color: var(--wood-amber);
+    color: var(--wood-amber-ink);
+    box-shadow: inset 0 -3px 0 var(--wood-amber-lip);
+    padding-block-end: 9px;
+
+    &:hover:not(:disabled) {
+      background-color: var(--wood-amber-hover);
+    }
+  }
+
+  .btn-secondary {
+    background-color: var(--surface-control);
+    border-color: var(--border-control);
+    color: var(--ink-primary);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.24);
+
+    &:hover:not(:disabled) {
+      background-color: var(--surface-control-hover);
+    }
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    border-color: var(--border-control);
+    color: var(--ink-secondary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--surface-control);
+      color: var(--ink-primary);
+    }
+  }
+
+  .btn-danger-ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--ink-muted);
+    padding: 4px 6px;
+
+    &:hover:not(:disabled) {
+      color: var(--grade-blunder-ink);
+      background-color: var(--grade-blunder);
+    }
+  }
+
+  /* Left Vision Deck */
+  .vision-deck {
+    background-color: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .deck-header {
+    padding: 14px 16px;
+    border-block-end: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .step-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 5px 11px 5px 6px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-hairline);
+
+    & .step-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+      background-color: var(--surface-control);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &.active {
+      color: var(--ink-primary);
+      border-color: var(--border-control);
+
+      & .step-num {
+        background-color: var(--club-cream-100);
+        color: var(--club-espresso-950);
+      }
+    }
+
+    &.done {
+      color: var(--club-cream-100);
+      border-color: color-mix(in oklab, var(--board-green) 48%, transparent);
+
+      & .step-num {
+        background-color: var(--board-green);
+        color: var(--board-green-ink);
+      }
+    }
+  }
+
+  .deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Canvas Stage with Subtle Classic Checkerboard Cue */
+  .canvas-stage {
+    position: relative;
+    background-color: var(--surface-well);
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  #vision-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    user-select: none;
+  }
+
+  .canvas-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+    background-color: #211f1c;
+
+    &[hidden] {
+      display: none;
+    }
+
+    & h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-block-end: 10px;
+      text-wrap: balance;
+    }
+
+    & p {
+      max-width: 48ch;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-block-end: 8px;
+    }
+
+    & .empty-hint {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+  }
+
+  /* Classic 2x2 Chess Board Emblem behind monitor icon */
+  .board-emblem {
+    width: 58px;
+    height: 58px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--club-walnut-500);
+    background-image: conic-gradient(
+      var(--club-cream-100) 90deg,
+      var(--board-sage) 90deg 180deg,
+      var(--club-cream-100) 180deg 270deg,
+      var(--board-sage) 270deg
+    );
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-block-end: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .empty-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background-color: var(--surface-panel);
+    color: var(--club-cream-100);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Solid Classic Walnut Overlay Bar (Zero decorative blur!) */
+  .canvas-overlay-bar {
+    position: absolute;
+    inset-inline: 10px;
+    inset-block-end: 10px;
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding-block: 6px;
+    padding-inline: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .checkbox-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    cursor: pointer;
+
+    &:has(:checked) {
+      color: var(--club-cream-100);
+    }
+  }
+
+  /* Telemetry Strip */
+  .telemetry-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--border-hairline);
+    background-color: var(--surface-well);
+    padding: 2px 0;
+  }
+
+  .telemetry-item {
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    &:not(:last-child) {
+      border-inline-end: 1px solid var(--border-hairline);
+    }
+
+    & dt {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    & dd {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  /* Safety Net / Manual Controls */
+  .safety-net {
+    padding-block: 12px;
+    padding-inline: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .safety-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .manual-form {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .manual-form input,
+  .fen-form input,
+  .history-toolbar input {
+    flex: 1;
+    min-width: 0;
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding-block: 7px;
+    padding-inline: 10px;
+
+    &::placeholder {
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+    }
+
+    &:focus {
+      border-color: var(--club-cream-100);
+    }
+  }
+
+  .history-toolbar input {
+    font-family: var(--font-sans);
+  }
+
+  .safety-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fen-loader {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+
+    & summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding-block: 2px;
+
+      &:hover {
+        color: var(--ink-secondary);
+      }
+    }
+  }
+
+  .fen-form {
+    margin-block-start: 8px;
+    display: flex;
+    gap: 6px;
+  }
+
+  /* Right Coach Panel — Container-Query Aware (Adapts to Desktop & 390px PiP!) */
+  .pip-placeholder {
+    background-color: var(--surface-panel);
+    border: 1px dashed var(--border-control);
+    border-radius: var(--radius-lg);
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-secondary);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & p {
+      margin-block-end: 12px;
+    }
+  }
+
+  .coach-panel {
+    container-type: inline-size;
+    container-name: coach-panel;
+    position: relative;
+    background-color: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 94px);
+    min-height: 540px;
+    max-height: 860px;
+    overflow: hidden;
+  }
+
+  /* Classic Chess.com Evaluation Header */
+  .eval-header {
+    padding: 14px 16px;
+    border-block-end: 1px solid var(--border-hairline);
+    background-color: var(--surface-well);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .eval-meta,
+  .eval-submeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .eval-score-group {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .eval-score {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--club-cream-100);
+    white-space: nowrap;
+  }
+
+  .eval-verdict {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .turn-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding-block: 3px;
+    padding-inline: 9px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-panel);
+    border: 1px solid var(--border-control);
+    color: var(--ink-secondary);
+  }
+
+  .turn-pill-btn {
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+    &:hover {
+      background-color: var(--surface-control);
+      color: var(--ink-primary);
+    }
+
+    &.your-turn {
+      border-color: var(--board-sage);
+      color: var(--club-cream-100);
+      background-color: color-mix(in oklab, var(--board-sage) 22%, var(--surface-panel));
+    }
+  }
+
+  .btn-refresh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-block: 4px;
+    padding-inline: 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-control);
+    background-color: var(--surface-control);
+    color: var(--club-cream-100);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.24);
+    transition: background-color 140ms ease, transform 80ms ease;
+
+    &:hover {
+      background-color: var(--surface-control-hover);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+
+  /* Authentic Chess.com Light-Cream vs Dark-Charcoal Evaluation Bar */
+  .eval-bar-track {
+    position: relative;
+    height: 9px;
+    border-radius: 3px;
+    background-color: #3f3c38;
+    border: 1px solid var(--border-control);
+    overflow: hidden;
+  }
+
+  .eval-bar-white {
+    height: 100%;
+    background-color: var(--club-cream-100);
+    transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .eval-bar-midline {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background-color: var(--club-espresso-950);
+  }
+
+  /* Coach Verdict Strip (Flat classic Chess.com medallion + comment, no thick border-left) */
+  .verdict-banner {
+    padding-block: 10px;
+    padding-inline: 14px;
+    border-block-end: 1px solid var(--border-hairline);
+    background-color: var(--surface-panel);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .verdict-badge {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding-block: 3px;
+    padding-inline: 7px;
+    border-radius: 4px;
+    background-color: var(--surface-control);
+    color: var(--club-cream-100);
+    letter-spacing: 0.02em;
+    margin-block-start: 1px;
+  }
+
+  .verdict-banner.brilliant .verdict-badge {
+    background-color: var(--grade-brilliant);
+    color: var(--grade-brilliant-ink);
+  }
+
+  .verdict-banner.great .verdict-badge {
+    background-color: var(--grade-great);
+    color: var(--grade-great-ink);
+  }
+
+  .verdict-banner.best .verdict-badge,
+  .verdict-banner.good .verdict-badge {
+    background-color: var(--grade-best);
+    color: var(--grade-best-ink);
+  }
+
+  .verdict-banner.inaccuracy .verdict-badge {
+    background-color: var(--grade-inaccuracy);
+    color: var(--grade-inaccuracy-ink);
+  }
+
+  .verdict-banner.mistake .verdict-badge {
+    background-color: var(--grade-mistake);
+    color: var(--grade-mistake-ink);
+  }
+
+  .verdict-banner.blunder .verdict-badge {
+    background-color: var(--grade-blunder);
+    color: var(--grade-blunder-ink);
+  }
+
+  .verdict-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    & strong {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    & p {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+  }
+
+  /* Panel Tabs */
+  .panel-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block-end: 1px solid var(--border-hairline);
+    background-color: var(--surface-well);
+  }
+
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-block: 10px;
+    padding-inline: 6px;
+    border: none;
+    border-block-end: 2px solid transparent;
+    background-color: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+
+    &:hover:not(.active) {
+      color: var(--ink-secondary);
+      background-color: rgba(238, 238, 210, 0.03);
+    }
+
+    &.active {
+      color: var(--club-cream-100);
+      border-block-end-color: var(--board-green);
+      background-color: var(--surface-panel);
+    }
+  }
+
+  .tab-count {
+    font-size: 11px;
+    padding-block: 1px;
+    padding-inline: 6px;
+    border-radius: 999px;
+    background-color: var(--surface-control);
+    color: var(--ink-secondary);
+  }
+
+  /* Tab Panes & Standard Accessible Scrollbars */
+  .tab-pane {
+    display: none;
+    flex: 1;
+    min-height: 0;
+
+    &.active {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .pane-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-block: 12px 16px;
+    padding-inline: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: auto;
+  }
+
+  /* Legacy WebKit fallback scoped strictly via @supports */
+  @supports not (scrollbar-color: auto) {
+    .pane-scroll {
+      scrollbar-width: auto;
+    }
+    .pane-scroll::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    .pane-scroll::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 5px;
+    }
+  }
+
+  .pane-subhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pane-heading {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    letter-spacing: 0.01em;
+  }
+
+  /* Flat Classic Engine Variation Bands (Clean hairline list, zero nested boxes!) */
+  .rec-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-well);
+    overflow: hidden;
+  }
+
+  .rec-skeleton {
+    padding: 20px 14px;
+    color: var(--ink-muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .rec-card {
+    padding-block: 11px;
+    padding-inline: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background-color: var(--surface-well);
+
+    &:not(:last-child) {
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    &.rank-1 {
+      background-color: color-mix(in oklab, var(--board-sage) 11%, var(--surface-well));
+    }
+
+    &.is-brilliant {
+      background-color: color-mix(in oklab, var(--grade-brilliant) 14%, var(--surface-well));
+    }
+
+    &.is-great {
+      background-color: color-mix(in oklab, var(--grade-great) 13%, var(--surface-well));
+    }
+  }
+
+  .rec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rec-move-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .rec-san {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--club-cream-100);
+  }
+
+  .rec-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding-block: 2px;
+    padding-inline: 7px;
+    border-radius: 4px;
+
+    &.brilliant {
+      background-color: var(--grade-brilliant);
+      color: var(--grade-brilliant-ink);
+    }
+
+    &.great {
+      background-color: var(--grade-great);
+      color: var(--grade-great-ink);
+    }
+
+    &.best {
+      background-color: var(--grade-best);
+      color: var(--grade-best-ink);
+    }
+
+    &.alt {
+      background-color: var(--surface-control);
+      color: var(--ink-secondary);
+    }
+  }
+
+  .rec-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rec-eval {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    padding-block: 2px;
+    padding-inline: 6px;
+    border-radius: 4px;
+    background-color: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+    color: var(--club-cream-100);
+  }
+
+  .btn-apply-rec {
+    border: 1px solid var(--border-control);
+    background-color: var(--surface-control);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding-block: 3px;
+    padding-inline: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--board-green);
+      border-color: var(--board-green);
+      color: var(--board-green-ink);
+    }
+  }
+
+  .rec-motif {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    line-height: 1.42;
+  }
+
+  /* Classic Prediction Line (Structured notation ledger, no nested heavy cards) */
+  .pv-chain {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--border-hairline);
+  }
+
+  .pv-step {
+    display: inline-flex;
+    flex-direction: column;
+    padding-block: 3px;
+    padding-inline: 7px;
+    border-radius: 4px;
+    background-color: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+
+    &.player-step {
+      border-color: color-mix(in oklab, var(--board-sage) 55%, transparent);
+    }
+
+    &.bot-step {
+      border-color: color-mix(in oklab, var(--wood-amber) 45%, transparent);
+    }
+  }
+
+  .pv-role {
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    line-height: 1.15;
+  }
+
+  .pv-san {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .pv-arrow {
+    color: var(--ink-muted);
+    display: inline-flex;
+  }
+
+  /* Study Summary Strip */
+  .study-summary {
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .accuracy-box {
+    display: flex;
+    flex-direction: column;
+
+    & .accuracy-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    & strong {
+      font-size: 21px;
+      color: var(--club-cream-100);
+      line-height: 1.15;
+    }
+  }
+
+  .counts-grid {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-block: 3px;
+    padding-inline: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: var(--surface-panel);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-primary);
+  }
+
+  /* Classic Chess.com Circular Grade Medallions */
+  .grade-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &.brilliant { background-color: var(--grade-brilliant); color: var(--grade-brilliant-ink); }
+    &.great { background-color: var(--grade-great); color: var(--grade-great-ink); }
+    &.best { background-color: var(--grade-best); color: var(--grade-best-ink); }
+    &.inaccuracy { background-color: var(--grade-inaccuracy); color: var(--grade-inaccuracy-ink); }
+    &.mistake { background-color: var(--grade-mistake); color: var(--grade-mistake-ink); }
+    &.blunder { background-color: var(--grade-blunder); color: var(--grade-blunder-ink); }
+  }
+
+  /* Key Moments (Flat list, zero thick border-left) */
+  .key-moments-box {
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .key-moments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .key-moment-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    padding-block: 5px;
+    padding-inline: 7px;
+    border-radius: 4px;
+    background-color: var(--surface-panel);
+
+    & strong {
+      color: var(--club-cream-100);
+      font-family: var(--font-mono);
+    }
+  }
+
+  /* History Toolbar */
+  .history-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .history-toolbar-btns {
+    display: flex;
+    gap: 6px;
+
+    & .btn {
+      flex: 1;
+    }
+  }
+
+  /* Classic Chess.com Move Sheet (Alternating Warm Rows!) */
+  .move-log {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--surface-well);
+  }
+
+  .empty-list {
+    padding: 24px 14px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-muted);
+    background-color: var(--surface-well);
+    border-radius: var(--radius-md);
+  }
+
+  .move-row {
+    padding-block: 8px;
+    padding-inline: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    &:nth-child(odd) {
+      background-color: var(--surface-well);
+    }
+
+    &:nth-child(even) {
+      background-color: var(--surface-panel);
+    }
+
+    &:not(:last-child) {
+      border-block-end: 1px solid var(--border-hairline);
+    }
+  }
+
+  .move-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .move-row-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .move-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    min-width: 28px;
+  }
+
+  .move-san {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--club-cream-100);
+  }
+
+  .move-actor {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .grade-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding-block: 1px;
+    padding-inline: 6px;
+    border-radius: 4px;
+
+    &.brilliant { background-color: var(--grade-brilliant); color: var(--grade-brilliant-ink); }
+    &.great { background-color: var(--grade-great); color: var(--grade-great-ink); }
+    &.best,
+    &.good { background-color: var(--grade-best); color: var(--grade-best-ink); }
+    &.inaccuracy { background-color: var(--grade-inaccuracy); color: var(--grade-inaccuracy-ink); }
+    &.mistake { background-color: var(--grade-mistake); color: var(--grade-mistake-ink); }
+    &.blunder { background-color: var(--grade-blunder); color: var(--grade-blunder-ink); }
+  }
+
+  .move-note {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    padding-inline-start: 35px;
+  }
+
+  /* Saved Study Archive */
+  .archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .archive-card {
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding-block: 10px;
+    padding-inline: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .archive-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .archive-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--club-cream-100);
+  }
+
+  .archive-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .archive-stats,
+  .archive-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Inline Mini-Board Replay Studio */
+  .replay-studio {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .replay-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .replay-title-group {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+
+    & strong {
+      font-size: 13.5px;
+      color: var(--club-cream-100);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .replay-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Classic 8x8 Chess.com Mini Board */
+  .replay-board-frame {
+    width: 100%;
+    max-width: 284px;
+    margin-inline: auto;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--club-walnut-500);
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .replay-board-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    user-select: none;
+  }
+
+  .rb-sq {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rb-light {
+    background-color: var(--club-cream-100);
+    color: var(--board-sage);
+  }
+
+  .rb-dark {
+    background-color: var(--board-sage);
+    color: var(--club-cream-100);
+  }
+
+  .rb-light.rb-hl {
+    background-color: #f6f669;
+  }
+
+  .rb-dark.rb-hl {
+    background-color: #baca44;
+  }
+
+  .rb-piece {
+    width: 90%;
+    height: 90%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+
+    & svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  }
+
+  .rb-coord {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .rb-rank {
+    top: 2px;
+    left: 2px;
+  }
+
+  .rb-file {
+    bottom: 2px;
+    right: 2px;
+  }
+
+  /* Classic Chess.com Circular Grade Badge on Destination Square */
+  .rb-grade-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    z-index: 3;
+
+    &.brilliant { background-color: var(--grade-brilliant); color: var(--grade-brilliant-ink); }
+    &.great { background-color: var(--grade-great); color: var(--grade-great-ink); }
+    &.inaccuracy { background-color: var(--grade-inaccuracy); color: var(--grade-inaccuracy-ink); }
+    &.mistake { background-color: var(--grade-mistake); color: var(--grade-mistake-ink); }
+    &.blunder { background-color: var(--grade-blunder); color: var(--grade-blunder-ink); }
+  }
+
+  .replay-arrow-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Replay Controls */
+  .replay-controls {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .btn-icon {
+    padding: 7px 6px;
+    min-height: 34px;
+  }
+
+  /* Brand-Consistent Accessible Range Slider (separate WebKit & Firefox rules + progress() fallback) */
+  .replay-scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px;
+  }
+
+  .replay-scrubber {
+    --slider-track-size: 0.42rem;
+    --slider-thumb-size: 1.05rem;
+    --slider-track-radius: 999px;
+    --slider-thumb-radius: 50%;
+    --slider-track-color: #5b5750;
+    --slider-fill-color: var(--board-green);
+    --slider-thumb-color: var(--club-cream-100);
+    --slider-direction: to right;
+    --attr-min: 0;
+    --attr-max: 1;
+    --control-value: 0;
+    --slider-progress: calc(
+      progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+    );
+
+    &:dir(rtl) {
+      --slider-direction: to left;
+    }
+
+    flex: 1;
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 3px;
+    }
+  }
+
+  @supports not (opacity: progress(1, 0, 100)) {
+    .replay-scrubber {
+      --slider-progress: calc(
+        (var(--control-value) - var(--attr-min)) /
+        max(1, var(--attr-max) - var(--attr-min)) * 100%
+      );
+    }
+  }
+
+  /* WebKit / Blink Slider */
+  .replay-scrubber::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: linear-gradient(
+      var(--slider-direction),
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+  }
+
+  .replay-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border: 2px solid var(--club-espresso-950);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+  }
+
+  /* Firefox Slider (separate rule block!) */
+  .replay-scrubber::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-track-color);
+  }
+
+  .replay-scrubber::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-fill-color);
+  }
+
+  .replay-scrubber::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    border: 2px solid var(--club-espresso-950);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+  }
+
+  .replay-ply-counter {
+    min-width: 48px;
+    text-align: end;
+  }
+
+  /* Current Replay Move Commentary */
+  .replay-comment-bar {
+    padding: 10px 12px;
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .replay-comment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .replay-comment-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+
+    & strong {
+      font-size: 14px;
+      color: var(--club-cream-100);
+    }
+  }
+
+  .replay-comment-note {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    line-height: 1.42;
+  }
+
+  /* Key Moment Quick-Jumps */
+  .replay-jumps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .replay-jumps-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .replay-jumps-list {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .jump-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-control);
+    background-color: var(--surface-well);
+    color: var(--club-cream-100);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--surface-control);
+    }
+
+    &.brilliant { border-color: var(--grade-brilliant); color: var(--grade-brilliant); }
+    &.blunder { border-color: var(--grade-blunder); color: #f48c8a; }
+    &.mistake { border-color: var(--grade-mistake); color: var(--grade-mistake); }
+  }
+
+  /* Clickable Classic 2-Column Scoresheet (own scroll area so mini-board stays pinned in view!) */
+  .replay-moves-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px 1fr 1fr;
+    align-content: start;
+    max-height: 152px;
+    overflow-y: auto;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: auto;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-well);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  .rm-num {
+    padding: 5px 6px;
+    color: var(--ink-muted);
+    background-color: var(--surface-panel);
+    border-block-end: 1px solid var(--border-hairline);
+    text-align: end;
+    font-size: 11.5px;
+  }
+
+  .rm-btn {
+    border: none;
+    border-block-end: 1px solid var(--border-hairline);
+    border-inline-start: 1px solid var(--border-hairline);
+    background-color: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 8px;
+    text-align: start;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+
+    &:hover:not(.active) {
+      background-color: rgba(238, 238, 210, 0.06);
+    }
+
+    &.active {
+      background-color: var(--board-sage);
+      color: var(--club-ivory-50);
+    }
+  }
+
+  .rm-empty {
+    border-block-end: 1px solid var(--border-hairline);
+    border-inline-start: 1px solid var(--border-hairline);
+  }
+
+  .rm-sym {
+    font-size: 10.5px;
+    font-weight: 700;
+
+    &.brilliant { color: var(--grade-brilliant); }
+    &.great { color: var(--grade-great); }
+    &.inaccuracy { color: var(--grade-inaccuracy); }
+    &.mistake { color: var(--grade-mistake); }
+    &.blunder { color: #f48c8a; }
+  }
+
+  .rm-btn.active .rm-sym {
+    color: var(--club-ivory-50);
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    inset-inline: 14px;
+    inset-block-end: 14px;
+    background-color: var(--club-espresso-950);
+    border: 1px solid var(--board-green);
+    color: var(--club-cream-100);
+    padding-block: 9px;
+    padding-inline: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-toast);
+    z-index: 20;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
+@layer states {
+  .is-spinning svg {
+    animation: cw-spin 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cw-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Container Query: automatically tightens layout inside narrow 390px PiP window */
+  @container coach-panel (max-width: 395px) {
+    .eval-header,
+    .verdict-banner,
+    .pane-scroll {
+      padding-inline: 11px;
+    }
+
+    .eval-score {
+      font-size: 18px;
+    }
+
+    .rec-san {
+      font-size: 15.5px;
+    }
+
+    .study-summary {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .counts-grid {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 1040px) {
+    .coach-panel {
+      height: auto;
+      max-height: none;
+    }
+
+    .pane-scroll {
+      max-height: 520px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eval-bar-white,
+    .btn,
+    .is-spinning svg {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  /* Forced Colors Mode (Windows High Contrast) Fallbacks */
+  @media (forced-colors: active) {
+    .vision-deck,
+    .coach-panel,
+    .rec-list,
+    .move-log,
+    .eval-bar-track,
+    .toast {
+      border: 1px solid CanvasText;
+    }
+
+    .eval-bar-white {
+      background-color: Highlight;
+    }
+
+    .tab-btn.active {
+      border-block-end: 3px solid Highlight;
+    }
+
+    .btn-primary,
+    .btn-wood,
+    .btn-secondary {
+      border: 1px solid ButtonBorder;
+      box-shadow: none;
+    }
+  }
+}

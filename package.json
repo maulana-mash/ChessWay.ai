@@ -1,0 +1,21 @@
+{
+  "name": "chessway-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ChessWay.ai — Browser-native computer vision chess study assistant powered by Stockfish 19 WASM",
+  "scripts": {
+    "sync-engine": "node scripts/sync-engine.mjs",
+    "dev": "node scripts/sync-engine.mjs && vite --host localhost --port 5173",
+    "build": "node scripts/sync-engine.mjs && vite build",
+    "preview": "vite preview --host localhost --port 4173",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "stockfish": "^19.0.1"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

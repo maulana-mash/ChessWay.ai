@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessWay.ai — Pelatih Catur Vision &amp; Stockfish 19</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eeeed2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='5' fill='%235d9948' stroke='none'/%3E%3Cpath d='M8 20h8M9 16h6l1 4H8l1-4ZM12 4a2.5 2.5 0 0 0-2.5 2.5c0 1.2.7 2 1.3 2.8L9.5 16h5l-1.3-6.7c.6-.8 1.3-1.6 1.3-2.8A2.5 2.5 0 0 0 12 4Z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Club Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" id="brand-icon"></span>
+        <div class="brand-text">
+          <h1>ChessWay<span class="brand-accent">.ai</span></h1>
+          <p>Pelatih Latihan Bot · Stockfish 19 Lokal</p>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <span class="status-chip engine-chip" id="engine-status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="engine-status-text">Memuat Stockfish 19...</span>
+        </span>
+        <span class="status-chip safe-chip" title="Dirancang khusus untuk latihan melawan bot &amp; evaluasi pasca-permainan">
+          <span id="shield-icon"></span>
+          <span>Mode Latihan Bot</span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Pilih warna bidak kamu">
+          <button class="seg-btn active" id="btn-side-w" data-side="w" type="button">
+            <span class="piece-swatch piece-swatch-w" aria-hidden="true"></span>
+            <span>Putih</span>
+          </button>
+          <button class="seg-btn" id="btn-side-b" data-side="b" type="button">
+            <span class="piece-swatch piece-swatch-b" aria-hidden="true"></span>
+            <span>Hitam</span>
+          </button>
+        </div>
+
+        <label class="depth-control" title="Kedalaman kalkulasi Stockfish 19">
+          <span>Depth</span>
+          <select id="select-depth">
+            <option value="13">13 · Kilat</option>
+            <option value="16" selected>16 · Seimbang</option>
+            <option value="18">18 · Tajam</option>
+          </select>
+        </label>
+
+        <button class="btn btn-secondary" id="btn-pip" type="button" title="Lepas Panel Pelatih menjadi jendela melayang (always-on-top)">
+          <span id="pip-icon"></span>
+          <span id="btn-pip-label">Panel Melayang</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Chess Workstation -->
+    <main class="workspace">
+      <!-- Left Board Vision & Calibration Surface -->
+      <section class="vision-deck" aria-label="Tangkapan Layar dan Kalibrasi Papan">
+        <div class="deck-header">
+          <ol class="step-strip" aria-label="Langkah kalibrasi layar">
+            <li class="step-chip active" id="step-1">
+              <span class="step-num">1</span>
+              <span>Tangkap Layar</span>
+            </li>
+            <li class="step-chip" id="step-2">
+              <span class="step-num">2</span>
+              <span>Tandai Papan 8x8</span>
+            </li>
+            <li class="step-chip" id="step-3">
+              <span class="step-num">3</span>
+              <span>Kalibrasi Awal</span>
+            </li>
+          </ol>
+
+          <div class="deck-controls">
+            <button class="btn btn-primary" id="btn-capture" type="button">
+              <span id="capture-icon"></span>
+              <span id="btn-capture-label">Tangkap Layar</span>
+            </button>
+            <button class="btn btn-wood" id="btn-calibrate" type="button" disabled>
+              <span id="calibrate-icon"></span>
+              <span>Kalibrasi Posisi Awal</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-refresh-vision" type="button" disabled title="Paksa cek ulang papan catur sekarang dan segarkan saran (Shortcut: R)">
+              <span id="refresh-vision-icon"></span>
+              <span>Cek Ulang Papan</span>
+            </button>
+            <button class="btn btn-ghost" id="btn-toggle-track" type="button" disabled>
+              <span id="track-icon"></span>
+              <span id="btn-track-label">Jeda Pantau</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvas-stage">
+          <video id="capture-video" autoplay playsinline muted hidden></video>
+          <canvas id="vision-canvas" width="960" height="540"></canvas>
+          <div class="canvas-empty" id="canvas-empty">
+            <div class="board-emblem" aria-hidden="true">
+              <span class="empty-icon" id="empty-screen-icon"></span>
+            </div>
+            <h2>Hubungkan Papan Latihan Chess.com</h2>
+            <p>
+              Klik <strong>Tangkap Layar</strong> lalu pilih tab atau jendela Chess.com.
+              Tarik kotak persegi melingkupi papan 8x8 pada posisi awal, lalu tekan
+              <strong>Kalibrasi Posisi Awal</strong>.
+            </p>
+            <p class="empty-hint">
+              Berjalan 100% lokal di browser tanpa mengubah halaman Chess.com.
+            </p>
+          </div>
+          <div class="canvas-overlay-bar" id="canvas-overlay-bar" hidden>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="chk-square-lock" checked />
+              <span>Kunci rasio persegi 1:1</span>
+            </label>
+            <span class="mono-subtle" id="roi-coords-text">Tarik mouse melingkupi papan 8x8</span>
+          </div>
+        </div>
+
+        <!-- Telemetry Strip -->
+        <dl class="telemetry-bar">
+          <div class="telemetry-item">
+            <dt>Status Vision</dt>
+            <dd id="vision-status-text">Menunggu tangkapan layar</dd>
+          </div>
+          <div class="telemetry-item">
+            <dt>Akurasi Kalibrasi</dt>
+            <dd class="mono" id="calibration-conf-text">—</dd>
+          </div>
+          <div class="telemetry-item">
+            <dt>Deteksi Terakhir</dt>
+            <dd class="mono" id="last-detect-text">—</dd>
+          </div>
+        </dl>
+
+        <!-- Manual Input / Safety Net & Custom FEN -->
+        <div class="safety-net">
+          <div class="safety-row">
+            <form class="manual-form" id="manual-move-form">
+              <label class="sr-only" for="input-manual-move">Masukkan langkah manual</label>
+              <input
+                type="text"
+                id="input-manual-move"
+                placeholder="Input langkah manual (misal: e4, Nf3, O-O, e2e4)..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="btn btn-secondary" type="submit">
+                <span id="send-icon"></span>
+                <span>Jalankan</span>
+              </button>
+            </form>
+
+            <div class="safety-actions">
+              <button class="btn btn-ghost" id="btn-undo" type="button" title="Batalkan 1 langkah terakhir">
+                <span id="undo-icon"></span>
+                <span>Undo</span>
+              </button>
+              <button class="btn btn-ghost" id="btn-reset" type="button" title="Mulai ulang permainan dari posisi awal">
+                <span id="reset-icon"></span>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <details class="fen-loader">
+            <summary>Muat posisi FEN kustom untuk bedah taktik</summary>
+            <form class="fen-form" id="fen-form">
+              <label class="sr-only" for="input-fen">String FEN</label>
+              <input
+                type="text"
+                id="input-fen"
+                placeholder="Tempel string FEN di sini..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="btn btn-secondary" type="submit">Muat FEN</button>
+            </form>
+          </details>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Classic Chess Analysis & Scoresheet Panel (PiP Ready) -->
+      <div class="coach-home" id="coach-home">
+        <div class="pip-placeholder" id="pip-placeholder" hidden>
+          <p>Panel Pelatih sedang melayang di jendela Picture-in-Picture.</p>
+          <button class="btn btn-secondary" id="btn-restore-pip" type="button">Kembalikan Panel ke Sini</button>
+        </div>
+
+        <aside class="coach-panel" id="coach-panel" aria-label="Panel Analisis dan Riwayat Langkah">
+          <!-- Classic Evaluation Header -->
+          <div class="eval-header">
+            <div class="eval-meta">
+              <div class="eval-score-group">
+                <span class="eval-score mono" id="eval-score-text">+0.00</span>
+                <span class="eval-verdict" id="eval-verdict-text">Posisi Seimbang</span>
+              </div>
+              <button class="btn-refresh-pill" id="btn-refresh-coach" type="button" title="Refresh: cek ulang papan catur &amp; segarkan analisis Stockfish (Shortcut: R)">
+                <span id="refresh-coach-icon"></span>
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <div class="eval-submeta">
+              <button class="turn-pill turn-pill-btn" id="turn-pill" type="button" title="Klik untuk koreksi giliran Putih/Hitam jika papan habis di-resync">Giliran: Kamu (Putih)</button>
+              <span class="mono-subtle" id="depth-indicator">Depth —</span>
+            </div>
+
+            <div class="eval-bar-track" role="img" aria-label="Batang evaluasi Putih dibanding Hitam">
+              <div class="eval-bar-white" id="eval-bar-white" style="width: 50%"></div>
+              <div class="eval-bar-midline"></div>
+            </div>
+          </div>
+
+          <!-- Classic Coach Comment Strip (No thick colored left-border!) -->
+          <div class="verdict-banner neutral" id="verdict-banner">
+            <span class="verdict-badge" id="verdict-badge">SIAP</span>
+            <div class="verdict-copy">
+              <strong id="verdict-title">Menunggu langkah pertama</strong>
+              <p id="verdict-desc">
+                Stockfish 19 siap memandu. Mulai main lawan bot di layar atau masukkan langkah manual.
+              </p>
+            </div>
+          </div>
+
+          <!-- Classic Flat Panel Tabs -->
+          <nav class="panel-tabs" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="coach" type="button">
+              <span id="tab-coach-icon"></span>
+              <span>Saran</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="history" type="button">
+              <span id="tab-history-icon"></span>
+              <span>Riwayat</span>
+              <span class="tab-count mono" id="history-count-badge">0</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="archive" type="button">
+              <span id="tab-archive-icon"></span>
+              <span>Arsip</span>
+              <span class="tab-count mono" id="archive-count-badge">0</span>
+            </button>
+          </nav>
+
+          <!-- Tab 1: Live Recommendations & Opponent Predictions -->
+          <div class="tab-pane active" id="pane-coach" role="tabpanel">
+            <div class="pane-scroll">
+              <div class="pane-subhead">
+                <h3 class="pane-heading" id="rec-section-title">Saran Terbaik &amp; Prediksi Balasan Bot</h3>
+                <span class="mono-subtle" id="rec-ply-label">Langkah #1</span>
+              </div>
+
+              <div class="rec-list" id="rec-list">
+                <div class="rec-skeleton">Menghitung variasi terbaik dengan Stockfish 19...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Live Annotated Scoresheet & Study Summary -->
+          <div class="tab-pane" id="pane-history" role="tabpanel">
+            <div class="pane-scroll">
+              <div class="study-summary" id="study-summary">
+                <div class="accuracy-box">
+                  <span class="accuracy-label">Akurasi</span>
+                  <strong class="mono" id="stat-accuracy">—</strong>
+                </div>
+                <div class="counts-grid" aria-label="Ringkasan kualitas langkah">
+                  <div class="count-pill brilliant" title="Brilliant">
+                    <span class="grade-dot brilliant" aria-hidden="true">!!</span>
+                    <strong class="mono" id="stat-brilliant">0</strong>
+                  </div>
+                  <div class="count-pill best" title="Terbaik &amp; Solid">
+                    <span class="grade-dot best" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg></span>
+                    <strong class="mono" id="stat-best">0</strong>
+                  </div>
+                  <div class="count-pill inaccuracy" title="Kurang Tepat">
+                    <span class="grade-dot inaccuracy" aria-hidden="true">?!</span>
+                    <strong class="mono" id="stat-inaccuracy">0</strong>
+                  </div>
+                  <div class="count-pill mistake" title="Kesalahan">
+                    <span class="grade-dot mistake" aria-hidden="true">?</span>
+                    <strong class="mono" id="stat-mistake">0</strong>
+                  </div>
+                  <div class="count-pill blunder" title="Blunder">
+                    <span class="grade-dot blunder" aria-hidden="true">??</span>
+                    <strong class="mono" id="stat-blunder">0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Key Moments Block -->
+              <div class="key-moments-box" id="key-moments-box" hidden>
+                <h3 class="pane-heading">Momen Kritis</h3>
+                <div class="key-moments-list" id="key-moments-list"></div>
+              </div>
+
+              <!-- Save & Export Bar -->
+              <div class="history-toolbar">
+                <label class="sr-only" for="input-bot-name">Nama Bot atau Catatan Sesi</label>
+                <input
+                  type="text"
+                  id="input-bot-name"
+                  placeholder="Nama Bot / Catatan (misal: Bot Nelson 1300)"
+                  value="Chess.com Bot"
+                />
+                <div class="history-toolbar-btns">
+                  <button class="btn btn-primary btn-sm" id="btn-save-game" type="button">
+                    <span id="save-icon"></span>
+                    <span>Simpan</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="btn-replay-current" type="button" title="Putar ulang langkah sesi ini di papan mini">
+                    <span id="replay-current-icon"></span>
+                    <span>Replay</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="btn-copy-pgn" type="button">
+                    <span id="copy-icon"></span>
+                    <span>Copy PGN</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="btn-download-pgn" type="button">
+                    <span id="download-icon"></span>
+                    <span>.PGN</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Classic Tournament Move Log -->
+              <div class="move-log" id="move-log">
+                <div class="empty-list">Belum ada langkah tercatat. Mulai main untuk merekam riwayat otomatis.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Saved Study Archive + Inline Mini-Board Replay Studio -->
+          <div class="tab-pane" id="pane-archive" role="tabpanel">
+            <div class="pane-scroll">
+              <!-- Inline Replay Studio (hidden until user clicks Putar Ulang / Replay) -->
+              <section class="replay-studio" id="replay-studio" aria-label="Pemutar Ulang Papan Mini" hidden>
+                <div class="replay-header">
+                  <div class="replay-title-group">
+                    <strong id="replay-title">vs Chess.com Bot</strong>
+                    <span class="replay-meta" id="replay-meta">Putih · 0 ply</span>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="btn-replay-close" type="button">
+                    <span id="replay-close-icon"></span>
+                    <span>Kembali</span>
+                  </button>
+                </div>
+
+                <!-- Classic 8x8 Mini Board -->
+                <div class="replay-board-frame" id="replay-board-host" aria-label="Papan catur mini replay"></div>
+
+                <!-- Playback Controls -->
+                <div class="replay-controls" role="group" aria-label="Kontrol putar ulang langkah">
+                  <button class="btn btn-secondary btn-icon" id="btn-replay-first" type="button" title="Ke posisi awal (Home)" aria-label="Ke posisi awal"></button>
+                  <button class="btn btn-secondary btn-icon" id="btn-replay-prev" type="button" title="Langkah sebelumnya (Panah Kiri)" aria-label="Langkah sebelumnya"></button>
+                  <button class="btn btn-primary btn-icon" id="btn-replay-play" type="button" title="Putar otomatis / Jeda (Spasi)" aria-label="Putar otomatis"></button>
+                  <button class="btn btn-secondary btn-icon" id="btn-replay-next" type="button" title="Langkah berikutnya (Panah Kanan)" aria-label="Langkah berikutnya"></button>
+                  <button class="btn btn-secondary btn-icon" id="btn-replay-last" type="button" title="Ke posisi akhir (End)" aria-label="Ke posisi akhir"></button>
+                  <button class="btn btn-ghost btn-icon" id="btn-replay-flip" type="button" title="Balik orientasi papan" aria-label="Balik orientasi papan"></button>
+                </div>
+
+                <!-- Accessible Native Range Scrubber -->
+                <div class="replay-scrubber-row">
+                  <label class="sr-only" for="replay-scrubber">Geser posisi langkah replay</label>
+                  <input
+                    type="range"
+                    class="replay-scrubber"
+                    id="replay-scrubber"
+                    min="0"
+                    max="0"
+                    step="1"
+                    value="0"
+                    aria-valuetext="Posisi awal"
+                  />
+                  <span class="mono-subtle replay-ply-counter" id="replay-ply-counter">0 / 0</span>
+                </div>
+
+                <!-- Current Replay Move Verdict & Inspect Action -->
+                <div class="replay-comment-bar" id="replay-comment-bar">
+                  <div class="replay-comment-head">
+                    <div class="replay-comment-left">
+                      <strong class="mono" id="replay-move-label">Posisi Awal</strong>
+                      <span class="grade-chip" id="replay-grade-chip" hidden></span>
+                      <span class="mono-subtle" id="replay-eval-text">+0.00</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btn-replay-analyze" type="button" title="Kirim posisi papan ini ke Stockfish 19 di tab Saran">
+                      Bedah Posisi
+                    </button>
+                  </div>
+                  <p class="replay-comment-note" id="replay-move-note">Gunakan tombol panah kiri/kanan atau klik notasi di bawah untuk meninjau langkah.</p>
+                </div>
+
+                <!-- Key Moment Quick-Jump Chips -->
+                <div class="replay-jumps" id="replay-jumps" hidden>
+                  <span class="replay-jumps-label">Momen Kritis:</span>
+                  <div class="replay-jumps-list" id="replay-jumps-list"></div>
+                </div>
+
+                <!-- Clickable Classic 2-Column Scoresheet -->
+                <div class="replay-moves-grid" id="replay-moves-grid" role="list" aria-label="Daftar notasi langkah replay"></div>
+              </section>
+
+              <div class="archive-list" id="archive-list">
+                <div class="empty-list">Belum ada sesi latihan tersimpan. Klik Simpan di tab Riwayat setelah selesai main.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast Notification Bar -->
+          <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

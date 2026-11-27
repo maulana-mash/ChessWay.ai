@@ -1,0 +1,18 @@
+# Node / Vite
+node_modules/
+dist/
+*.log
+npm-debug.log*
+
+# Local tooling & test artifacts
+coverage/
+test-results/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.env
+.env*.local
