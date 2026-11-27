@@ -54,6 +54,14 @@ export class FloatingCoachPiP {
     }
 
     pipWin.document.title = 'ChessWay.ai — Coach Panel';
+    const favicon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+    if (favicon) {
+      const pipFav = pipWin.document.createElement('link');
+      pipFav.rel = 'icon';
+      pipFav.type = 'image/svg+xml';
+      pipFav.href = favicon.href;
+      pipWin.document.head.appendChild(pipFav);
+    }
     pipWin.document.body.className = 'pip-body';
     pipWin.document.body.appendChild(this.panelEl);
 
